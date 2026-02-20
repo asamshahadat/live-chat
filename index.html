@@ -1,15 +1,24 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <meta charset="UTF-8">
-  <title>2 Person Live Chat</title>
+  <title>Live Chat</title>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
+
 <body>
-  <h2>🔗 Peer to Peer Live Chat</h2>
+  <h2>🔗 Peer-to-Peer Chat</h2>
 
-  <p>Your ID: <span id="myId">Generating...</span></p>
+  <label>Your </label>
+  <input id="myCustomId" placeholder="Enter your ID">
+  <button onclick="startPeer()">Start</button>
 
+  <p>Your Active ID: <span id="myId">Not started</span></p>
+
+  <hr>
+
+  <label>Friend ID:</label>
   <input id="peerId" placeholder="Enter Friend ID">
   <button onclick="connectPeer()">Connect</button>
 
@@ -19,46 +28,66 @@
   <input id="msg" placeholder="Type message">
   <button onclick="sendMsg()">Send</button>
 
-<script>
-  const chatBox = document.getElementById('chat');
-  const peer = new Peer();
-  let conn;
+  <script>
+    let peer;
+    let conn;
+    const chatBox = document.getElementById('chat');
 
-  peer.on('open', id => {
-    document.getElementById('myId').innerText = id;
-  });
+    function startPeer() {
+      const customId = document.getElementById('myCustomId').value.trim();
+      if (!customId) {
+        alert("Please enter your );
+      return;
+      }
 
-  function connectPeer(){
-    const id = document.getElementById('peerId').value;
-    conn = peer.connect(id);
+      peer = new Peer(customId);
 
-    conn.on('open', () => {
-      chatBox.value += "Connected to friend\n";
-    });
+      peer.on('open', id => {
+        document.getElementById('myId').innerText = id;
+        chatBox.value += "Peer started with ID: " + id + "\\n";
+      });
 
-    conn.on('data', data => {
-      chatBox.value += "Friend: " + data + "\n";
-    });
-  }
+      peer.on('connection', connection => {
+        conn = connection;
+        chatBox.value += "Friend Connected\\n";
 
-  peer.on('connection', connection => {
-    conn = connection;
-    chatBox.value += "Friend Connected\n";
+        conn.on('data', data => {
+          chatBox.value += "Friend: " + data + "\\n";
+        });
+      });
 
-    conn.on('data', data => {
-      chatBox.value += "Friend: " + data + "\n";
-    });
-  });
-
-  function sendMsg(){
-    const msgInput = document.getElementById('msg');
-    const msg = msgInput.value;
-    if(conn){
-      conn.send(msg);
-      chatBox.value += "Me: " + msg + "\n";
-      msgInput.value = "";
+      peer.on('error', err => {
+        alert("Error: " + err);
+      });
     }
-  }
-</script>
+
+    function connectPeer() {
+      const friendId = document.getElementById('peerId').value.trim();
+      if (!peer) {
+        alert("Start your peer first!");
+        return;
+      }
+      conn = peer.connect(friendId);
+
+      conn.on('open', () => {
+        chatBox.value += "Connected to friend\\n";
+      });
+
+      conn.on('data', data => {
+        chatBox.value += "Friend: " + data + "\\n";
+      });
+    }
+
+    function sendMsg() {
+      const msgInput = document.getElementById('msg');
+      const msg = msgInput.value;
+      if (conn && msg) {
+        conn.send(msg);
+        chatBox.value += "Me: " + msg + "\\n";
+        msgInput.value = "";
+      }
+    }
+  </script>
 </body>
+
 </html>
