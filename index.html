@@ -3,14 +3,14 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Live Chat</title>
+  <title>Custom ID Live Chat</title>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
 
 <body>
-  <h2>🔗 Peer-to-Peer Chat</h2>
+  <h2>🔗 Custom ID Peer-to-Peer Chat</h2>
 
-  <label>Your </label>
+  <label>Your Custom ID:</label>
   <input id="myCustomId" placeholder="Enter your ID">
   <button onclick="startPeer()">Start</button>
 
@@ -33,31 +33,41 @@
     let conn;
     const chatBox = document.getElementById('chat');
 
+    function log(text) {
+      chatBox.value += text + "\\n";
+    }
+
     function startPeer() {
       const customId = document.getElementById('myCustomId').value.trim();
       if (!customId) {
-        alert("Please enter your );
-      return;
+        alert("Enter your custom ID");
+        return;
       }
 
-      peer = new Peer(customId);
+      peer = new Peer(customId, {
+        host: "peerjs.com",
+        port: 443,
+        path: "/",
+        secure: true
+      });
 
       peer.on('open', id => {
         document.getElementById('myId').innerText = id;
-        chatBox.value += "Peer started with ID: " + id + "\\n";
+        log("Peer started with ID: " + id);
       });
 
       peer.on('connection', connection => {
         conn = connection;
-        chatBox.value += "Friend Connected\\n";
+        log("Friend connected");
 
         conn.on('data', data => {
-          chatBox.value += "Friend: " + data + "\\n";
+          log("Friend: " + data);
         });
       });
 
       peer.on('error', err => {
-        alert("Error: " + err);
+        console.error(err);
+        alert("Peer error: " + err.type);
       });
     }
 
@@ -67,14 +77,20 @@
         alert("Start your peer first!");
         return;
       }
+
       conn = peer.connect(friendId);
 
       conn.on('open', () => {
-        chatBox.value += "Connected to friend\\n";
+        log("Connected to friend");
       });
 
       conn.on('data', data => {
-        chatBox.value += "Friend: " + data + "\\n";
+        log("Friend: " + data);
+      });
+
+      conn.on('error', err => {
+        console.error(err);
+        alert("Connection error");
       });
     }
 
@@ -83,7 +99,7 @@
       const msg = msgInput.value;
       if (conn && msg) {
         conn.send(msg);
-        chatBox.value += "Me: " + msg + "\\n";
+        log("Me: " + msg);
         msgInput.value = "";
       }
     }
