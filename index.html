@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>2 Person Live Chat</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <h2>🔗 Peer to Peer Live Chat</h2>
+
+  <p>Your ID: <span id="myId">Generating...</span></p>
+
+  <input id="peerId" placeholder="Enter Friend ID">
+  <button onclick="connectPeer()">Connect</button>
+
+  <br><br>
+
+  <textarea id="chat" rows="12" cols="50" readonly></textarea><br>
+  <input id="msg" placeholder="Type message">
+  <button onclick="sendMsg()">Send</button>
+
+<script>
+  const chatBox = document.getElementById('chat');
+  const peer = new Peer();
+  let conn;
+
+  peer.on('open', id => {
+    document.getElementById('myId').innerText = id;
+  });
+
+  function connectPeer(){
+    const id = document.getElementById('peerId').value;
+    conn = peer.connect(id);
+
+    conn.on('open', () => {
+      chatBox.value += "Connected to friend\n";
+    });
+
+    conn.on('data', data => {
+      chatBox.value += "Friend: " + data + "\n";
+    });
+  }
+
+  peer.on('connection', connection => {
+    conn = connection;
+    chatBox.value += "Friend Connected\n";
+
+    conn.on('data', data => {
+      chatBox.value += "Friend: " + data + "\n";
+    });
+  });
+
+  function sendMsg(){
+    const msgInput = document.getElementById('msg');
+    const msg = msgInput.value;
+    if(conn){
+      conn.send(msg);
+      chatBox.value += "Me: " + msg + "\n";
+      msgInput.value = "";
+    }
+  }
+</script>
+</body>
+</html>
